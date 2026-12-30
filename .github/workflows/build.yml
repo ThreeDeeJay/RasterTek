@@ -5,10 +5,9 @@ env:
   GH_TOKEN: "${{github.token}}"
   Branch: "${{github.ref_name}}"
   Artifacts: "build/Release"
-  Extension: "*" # "*.exe" # "*.dll"
-  Title: "${{github.event.repository.name}}"
-  Solution: "Engine.sln" # .
-  Executable: "${{github.event.repository.name}}.exe" # *
+  Extension: "*"
+  Title: "RasterTek samples"
+  Solution: "Engine.sln"
   DXSDK_DIR: "C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/"
 
 on:
@@ -20,11 +19,12 @@ on:
 
 jobs:
   Build:
-    name: ${{matrix.Project}}-${{matrix.Settings.Name}}
+    name: ${{matrix.Project}}-${{matrix.Settings.Name}}-${{matrix.Configuration}}
     runs-on: windows-2022
     strategy:
       matrix:
         Project: [02_Creating a Framework and Window]
+        Configuration: [Release]
         Settings:
 # ENABLE SECOND ARCHITECTURE ONLY AFTER THE FIRST BUILD SUCCEEDS
 #        - {
@@ -67,3 +67,26 @@ jobs:
         Start-Process -Wait ./DXSDK_Jun10.exe -ArgumentList "/U"
     - name: Set DXSDK_DIR
       run: echo "DXSDK_DIR=C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\" >> $env:GITHUB_ENV
+
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v1.0.2
+
+    - name: Restore
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: nuget restore "Tutorial ${{matrix.Project}}/${{env.Solution}}"
+
+    - name: Build
+      run: >
+        msbuild
+        /m "Tutorial ${{matrix.Project}}/${{env.Solution}}"
+        /p:Configuration="${{matrix.Configuration}}"
+        /p:PlatformToolset=v143
+
+    - name: List files
+      run: Get-ChildItem -Path "." -File -Recurse | Select-Object FullName
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{env.Title}} Tutorial ${{matrix.Project}}-${{matrix.Settings.Name}}-${{matrix.Configuration}}
+        path: "${{github.workspace}}/${{env.Artifacts}}/${{env.Extension}}"
