@@ -1,0 +1,69 @@
+#Based on template from: https://github.com/ThreeDeeJay/GitHub-Actions-build-templates/blob/main/Windows-MSBuild.yml
+name: Build
+
+env:
+  GH_TOKEN: "${{github.token}}"
+  Branch: "${{github.ref_name}}"
+  Artifacts: "build/Release"
+  Extension: "*" # "*.exe" # "*.dll"
+  Title: "${{github.event.repository.name}}"
+  Solution: "Engine.sln" # .
+  Executable: "${{github.event.repository.name}}.exe" # *
+  DXSDK_DIR: "C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\"
+
+on:
+  push:
+    Branches: "$Branch"
+  pull_request:
+    Branches: "$Branch"
+  workflow_dispatch:
+
+jobs:
+  Build:
+    name: ${{matrix.Project}}-${{matrix.Settings.Name}}
+    runs-on: windows-2022
+    strategy:
+      matrix:
+        Project: [02_Creating a Framework and Window]
+        Settings:
+# ENABLE SECOND ARCHITECTURE ONLY AFTER THE FIRST BUILD SUCCEEDS
+#        - {
+#            Name: "Win32",
+#            Platform: "Win32",
+#            Architecture: "x86",
+#            Bits: "32",
+#            Triplet: "x86-windows"
+#          }
+        - {
+            Name: "Win64",
+            Platform: "x64",
+            Architecture: "x64",
+            Triplet: "x64-windows",
+            Bits: "64"
+          }
+
+    steps:
+
+    - name: Clone repo and submodules
+      run: >
+        git
+        clone https://${{github.repository_owner}}:${{github.token}}@github.com/${{github.repository}}.git
+        "${{github.workspace}}"
+        --revision ${{github.sha}}
+        --filter=blob:none
+        --recurse-submodules
+
+    - name: Cache DirectX SDK
+      id: DXSDK_Jun10
+      uses: actions/cache@v4
+      with:
+        path: ${{env.DXSDK_DIR}}
+        key: DXSDK_Jun10
+    - name: Install DirectX SDK
+      if: steps.DXSDK_Jun10.outputs.cache-hit != 'true'
+      shell: powershell
+      run: |
+        Invoke-WebRequest -Method Get -Uri https://download.microsoft.com/download/a/e/7/ae743f1f-632b-4809-87a9-aa1bb3458e31/DXSDK_Jun10.exe -OutFile DXSDK_Jun10.exe -UseBasicParsing
+        Start-Process -Wait ./DXSDK_Jun10.exe -ArgumentList "/U"
+    - name: Set DXSDK_DIR
+      run: echo "DXSDK_DIR=C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\" >> $env:GITHUB_ENV
