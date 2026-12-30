@@ -23,7 +23,7 @@ jobs:
     runs-on: windows-2022
     strategy:
       matrix:
-        Project: [02_Creating a Framework and Window]
+        Project: [02_Creating a Framework and Window] # [02_Creating a Framework and Window, 03_Initializing DirectX 11, 04_Buffers and Shaders, 05_Texturing, 06_Diffuse Lighting, 07_3D Model Rendering, 08_Model Loading, 09_Ambient Lighting, 10_Specular Lighting, 11_2D Rendering, 12_Font Engine, 13_Direct Input, 14_Direct Sound, 15_FPS and CPU Usage and Timers, 16_Frustum Culling, 17_Multitexturing and Texture Arrays, 18_Light Maps, 19_Alpha Mapping, 20_Bump Mapping, 21_Specular Mapping, 22_Render to Texture, 23_Fog, 24_Clipping Planes, 25_Texture Translation, 26_Transparency, 27_Reflection, 28_Screen Fades, 29_Water, 30_Multiple Point Lights, 31_3D Sound, 32_Glass and Ice, 33_Fire, 34_Billboarding, 35_Depth Buffer, 36_Blur, 37_Instancing, 38_Hardware Tessellation, 39_Particle Systems, 40_Shadow Mapping, 41_Multiple Light Shadow Mapping, 42_Soft Shadows, 43_Projective Texturing, 44_Projected Light Maps, 45_Managing Multiple Shaders, 46_Glow, 47_Picking, 48_Directional Shadow Maps, 49_Shadow Mapping and Transparency, 50_Deferred Shading]
         Configuration: [Release]
         Settings:
 # ENABLE SECOND ARCHITECTURE ONLY AFTER THE FIRST BUILD SUCCEEDS
